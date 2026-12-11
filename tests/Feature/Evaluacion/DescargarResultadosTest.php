@@ -82,16 +82,22 @@ it('pone la cabecera y el cierre una sola vez aunque haya varios puestos', funct
 });
 
 it('no muestra numeros de pagina en el PDF', function () {
-    /* Con Helvetica, el antiguo pie se detecta en el flujo del PDF. */
-    config(['app.fuente_arial' => sys_get_temp_dir().'/sin-arial']);
-
     $pdf = app(PdfDeResultados::class)->generar($this->proceso, app(ResultadoService::class)->porPuesto($this->proceso));
 
     preg_match_all('/stream\r?\n(.*?)\r?\nendstream/s', $pdf->output(), $flujos);
     $texto = implode("\n", array_map(fn (string $flujo): string => (string) @gzuncompress($flujo), $flujos[1]));
 
-    expect(str_contains($texto, mb_convert_encoding('SECRETARIO JUDICIAL', 'UTF-16BE', 'UTF-8')))->toBeTrue();
-    expect(str_contains($texto, 'gina 1 de 1'))->toBeFalse();
+    /*
+     * La fuente no se puede elegir desde el test: Dompdf guarda en memoria la
+     * de cada familia, y un PDF anterior del mismo proceso decide si sale en
+     * Arial (texto en UTF-16BE) o en Helvetica (texto legible). Se busca en
+     * las dos codificaciones.
+     */
+    $contiene = fn (string $frase): bool => str_contains($texto, $frase)
+        || str_contains($texto, mb_convert_encoding($frase, 'UTF-16BE', 'UTF-8'));
+
+    expect($contiene('SECRETARIO JUDICIAL'))->toBeTrue();
+    expect($contiene('gina 1 de 1'))->toBeFalse();
 });
 
 it('descarga el Excel en una sola hoja, como el PDF', function () {
