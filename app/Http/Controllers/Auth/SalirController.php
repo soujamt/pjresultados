@@ -11,9 +11,8 @@ class SalirController extends Controller
     public function __construct(private readonly AutenticacionService $autenticacion) {}
 
     /**
-     * El cierre de sesion es un POST a una ruta normal, no una accion Livewire:
-     * al invalidar la sesion se regenera el token CSRF, y una respuesta
-     * Livewire dejaria la pagina con un token que ya no vale.
+     * Cierra la sesion (la invalida y regenera el token CSRF) y vuelve a la
+     * pantalla de acceso.
      */
     public function __invoke(): RedirectResponse
     {
