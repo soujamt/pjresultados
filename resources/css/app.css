@@ -1,35 +1,41 @@
-@import 'tailwindcss';
-@import '../../vendor/livewire/flux/dist/flux.css';
+/*
+ * Hoja única del sistema (Inertia + React). Sigue la convención de variables
+ * de shadcn/ui para que los componentes de resources/js/components/ui
+ * funcionen tal cual; el color principal es el rojo institucional del Poder
+ * Judicial (escala pj).
+ */
+@import 'tailwindcss' source(none);
+@import 'tw-animate-css';
+
+@source '../js';
+@source '../views';
 
 @custom-variant dark (&:where(.dark, .dark *));
-
-@source '../views';
-@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+/*
+ * El tema de la página, aunque el elemento esté dentro de algo marcado .dark
+ * (la barra lateral es oscura en los dos temas): para lo que depende del tema
+ * elegido y no del fondo, como el ícono del botón de tema.
+ */
+@custom-variant tema-oscuro (&:where(.dark:root, .dark:root *));
+/* Menú lateral plegado: lo pone use-menu-plegado.ts (y la vista raíz antes del primer pintado). */
+@custom-variant menu-plegado (&:where([data-menu-panel='plegado'] *));
 
 @theme {
+    /*
+     * Public Sans la sirve el propio servidor (vite.config.js, @fonts en la
+     * vista raíz). Es neutra, sobria y con cifras tabulares, que es lo que
+     * alinea los DNI, los puntajes y los totales en las tablas.
+     */
     --font-sans:
-        Inter, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol',
-        'Noto Color Emoji';
+        var(--fuente-institucional, ui-sans-serif), system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+        'Segoe UI Symbol', 'Noto Color Emoji';
+    --font-mono: ui-monospace, SF Mono, SF Mono-Regular, Consolas, 'Liberation Mono', Menlo, monospace;
 
-    --color-zinc-50: var(--color-neutral-50);
-    --color-zinc-100: var(--color-neutral-100);
-    --color-zinc-200: var(--color-neutral-200);
-    --color-zinc-300: var(--color-neutral-300);
-    --color-zinc-400: var(--color-neutral-400);
-    --color-zinc-500: var(--color-neutral-500);
-    --color-zinc-600: var(--color-neutral-600);
-    --color-zinc-700: var(--color-neutral-700);
-    --color-zinc-800: var(--color-neutral-800);
-    --color-zinc-900: var(--color-neutral-900);
-    --color-zinc-950: var(--color-neutral-950);
-
-    --color-accent: var(--color-pj-700);
-    --color-accent-content: var(--color-pj-700);
-    --color-accent-foreground: var(--color-white);
-
-    /** Identidad institucional del Poder Judicial. El paso 700 es el rojo del
-     ** logo oficial (#a82214); el resto de la escala conserva su matiz y solo
-     ** mueve la luminosidad, para usarlo como color de interfaz. **/
+    /*
+     * Identidad institucional del Poder Judicial. El paso 700 es el rojo del
+     * logo oficial (#a82214); el resto de la escala conserva su matiz y solo
+     * mueve la luminosidad, para usarlo como color de interfaz.
+     */
     --color-pj-50: oklch(0.971 0.013 25);
     --color-pj-100: oklch(0.936 0.031 26);
     --color-pj-200: oklch(0.885 0.06 27);
@@ -41,236 +47,269 @@
     --color-pj-800: oklch(0.405 0.142 29);
     --color-pj-900: oklch(0.335 0.11 28);
     --color-pj-950: oklch(0.23 0.075 27);
+
+    /*
+     * La `ease-out` de Tailwind arranca despacio y hace que menús y paneles
+     * se sientan pesados: esta llega rápido y frena al final.
+     */
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+    --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    --ease-icon: cubic-bezier(0.2, 0, 0, 1);
 }
 
 /*
- * Public Sans la sirve el propio servidor (vite.config.js) y solo la carga el
- * layout del sistema interno; si el @fonts no está en la página, la variable
- * no existe y se cae a la fuente del sistema operativo. Es la tipografía del
- * sistema de diseño del gobierno de EE. UU.: neutra, sobria y con cifras
- * tabulares, que es lo que alinea los DNI y los totales en las tablas.
+ * Neutros sin tinte (escala neutral). El modo oscuro se apoya en tonos casi
+ * negros con superficies apenas más claras.
  */
+:root {
+    color-scheme: light;
+
+    --background: var(--color-neutral-50);
+    --foreground: var(--color-neutral-950);
+    --card: var(--color-white);
+    --card-foreground: var(--color-neutral-950);
+    --popover: var(--color-white);
+    --popover-foreground: var(--color-neutral-950);
+    /* El rojo del logo: con texto blanco da 7,4:1. */
+    --primary: var(--color-pj-700);
+    --primary-foreground: var(--color-white);
+    --secondary: var(--color-neutral-100);
+    --secondary-foreground: var(--color-neutral-900);
+    --muted: var(--color-neutral-100);
+    /* 4,5:1 o más también sobre muted y los grises de tablas y pestañas. */
+    --muted-foreground: oklch(51% 0 0);
+    --accent: var(--color-neutral-100);
+    --accent-foreground: var(--color-neutral-900);
+    /* Fondo del botón ghost al pasar el mouse (en una variable: ver button.tsx). */
+    --accent-ghost: var(--accent);
+    --destructive: var(--color-red-600);
+    --border: var(--color-neutral-200);
+    --input: var(--color-neutral-200);
+    /* Anillo de foco opaco y a 3:1 o más sobre el fondo (WCAG 1.4.11). */
+    --ring: var(--color-pj-600);
+    --radius: 0.625rem;
+
+    /* Riel de los controles segmentados (pestañas). */
+    --riel: color-mix(in oklab, var(--color-neutral-200) 70%, transparent);
+
+    /* El rojo para texto e íconos sobre fondo claro, y su tinte suave. */
+    --acento: var(--color-pj-700);
+    --acento-suave: var(--color-pj-50);
+}
+
+.dark {
+    color-scheme: dark;
+
+    --background: oklch(14.5% 0 0);
+    --foreground: var(--color-neutral-50);
+    --card: oklch(18.5% 0 0);
+    --card-foreground: var(--color-neutral-50);
+    /* Un punto más claro que la tarjeta: en oscuro la sombra no se ve. */
+    --popover: oklch(21.5% 0 0);
+    --popover-foreground: var(--color-neutral-50);
+    /* Un paso más vivo que en claro, para que no se apague sobre negro; con blanco da 5,1:1. */
+    --primary: var(--color-pj-600);
+    --primary-foreground: var(--color-white);
+    --secondary: oklch(23% 0 0);
+    --secondary-foreground: var(--color-neutral-50);
+    --muted: oklch(23% 0 0);
+    --muted-foreground: var(--color-neutral-400);
+    --accent: oklch(27% 0 0);
+    --accent-foreground: var(--color-neutral-50);
+    --accent-ghost: color-mix(in oklab, var(--accent) 50%, transparent);
+    --destructive: var(--color-red-500);
+    --border: oklch(26% 0 0);
+    --input: oklch(30% 0 0);
+    --ring: var(--color-pj-400);
+    --riel: oklch(11% 0 0);
+
+    --acento: var(--color-pj-400);
+    --acento-suave: color-mix(in oklab, var(--color-pj-500) 14%, transparent);
+}
+
 @theme inline {
-    --font-institucional: var(--fuente-institucional, ui-sans-serif), system-ui, sans-serif;
-}
+    --color-background: var(--background);
+    --color-foreground: var(--foreground);
+    --color-card: var(--card);
+    --color-card-foreground: var(--card-foreground);
+    --color-popover: var(--popover);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-primary: var(--primary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-secondary: var(--secondary);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-muted: var(--muted);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-accent: var(--accent);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent-ghost: var(--accent-ghost);
+    --color-destructive: var(--destructive);
+    --color-border: var(--border);
+    --color-input: var(--input);
+    --color-ring: var(--ring);
+    --color-riel: var(--riel);
+    --color-acento: var(--acento);
+    --color-acento-suave: var(--acento-suave);
 
-/* Superficie elevada: un anillo de 1px y dos sombras suaves en vez de un borde. */
-@utility sombra-borde {
-    box-shadow: var(--sombra-borde);
-}
-
-/* La misma superficie, un punto más marcada, para lo que se puede pulsar. */
-@utility sombra-borde-hover {
-    box-shadow: var(--sombra-borde-hover);
+    /* Redondeo moderado: botones 8px (md), tarjetas 10px (lg). */
+    --radius-sm: calc(var(--radius) - 4px);
+    --radius-md: calc(var(--radius) - 2px);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) + 2px);
 }
 
 /*
- * Fondo de los modales y flyouts de Flux. Sin esto usan el ::backdrop por
- * defecto del navegador, que es un gris translúcido apenas perceptible.
+ * Botón con relieve, en el rojo institucional:
+ *   1. relleno: --primary
+ *   2. trazo interior de 1px, blanco al 40% que se desvanece hacia abajo (::before)
+ *   3. sombra exterior negra 20%, y 3, desenfoque 6
+ *   4. sombra interior blanca 24%, desenfoque 6, extensión 2
+ *   5. borde exterior de 1px del mismo color, un tono más oscuro
+ * Las sombras se componen con las de Tailwind para no perder el anillo de foco.
  */
-ui-modal dialog::backdrop {
-    background-color: rgb(0 0 0 / 0.5);
-    backdrop-filter: blur(4px);
-}
+@utility boton-relieve {
+    position: relative;
+    isolation: isolate;
+    --tw-shadow:
+        0 0 0 1px color-mix(in oklab, var(--primary) 82%, black), 0 3px 6px 0 rgb(0 0 0 / 0.2),
+        inset 0 0 6px 2px rgb(255 255 255 / 0.24);
+    box-shadow:
+        var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+        var(--tw-shadow);
 
-/*
- * Foco de los campos: se tiñe el borde, sin anillo ni contorno. Los campos con
- * error conservan el borde rojo: el foco no debe tapar que hay algo que corregir.
- */
-[data-flux-control]:focus:not([data-invalid]),
-[data-select-trigger]:focus:not([data-invalid]) {
-    outline: none;
-    border-color: var(--color-accent);
-}
-
-/*
- * Los campos de Flux son rejillas: cuando uno muestra su error la fila crece y
- * el vecino se desalinea. Anclando el contenido arriba se quedan donde están.
- */
-ui-field {
-    align-content: start;
-}
-
-@layer theme {
-    .dark {
-        --color-accent: var(--color-pj-500);
-        --color-accent-content: var(--color-pj-400);
-        --color-accent-foreground: var(--color-white);
+    &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        padding: 1px;
+        border-radius: inherit;
+        background: linear-gradient(to bottom, rgb(255 255 255 / 0.4), rgb(255 255 255 / 0) 70%);
+        mask:
+            linear-gradient(#000 0 0) content-box exclude,
+            linear-gradient(#000 0 0);
+        pointer-events: none;
     }
+
+    &:active:not(:disabled) {
+        --tw-shadow:
+            0 0 0 1px color-mix(in oklab, var(--primary) 82%, black), 0 1px 2px 0 rgb(0 0 0 / 0.2),
+            inset 0 0 6px 2px rgb(255 255 255 / 0.18);
+    }
+}
+
+/* Botón claro: superficie, borde fino y sombra mínima. */
+@utility boton-superficie {
+    --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.05), inset 0 1px 0 0 rgb(255 255 255 / 0.6);
+    box-shadow:
+        var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+        var(--tw-shadow);
+
+    &:where(.dark, .dark *) {
+        --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.4), inset 0 1px 0 0 rgb(255 255 255 / 0.04);
+    }
+}
+
+/*
+ * Barra de desplazamiento de la barra lateral, que es oscura en los dos
+ * temas: fina, sin carril y algo más visible al pasar el puntero.
+ */
+@utility desplazamiento-oscuro {
+    color-scheme: dark;
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.14) transparent;
+
+    &:hover {
+        scrollbar-color: rgb(255 255 255 / 0.26) transparent;
+    }
+}
+
+/* Tarjetas: borde fino y sombra apenas perceptible. */
+@utility sombra-tarjeta {
+    --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 1px 3px -1px rgb(0 0 0 / 0.03);
+    box-shadow:
+        var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+        var(--tw-shadow);
+}
+
+@utility sombra-elevada {
+    --tw-shadow: 0 1px 2px 0 rgb(0 0 0 / 0.04), 0 12px 32px -12px rgb(0 0 0 / 0.14);
+    box-shadow:
+        var(--tw-inset-shadow), var(--tw-inset-ring-shadow), var(--tw-ring-offset-shadow), var(--tw-ring-shadow),
+        var(--tw-shadow);
+
+    /* En oscuro la sombra suave no se ve: un filo claro y una sombra más densa marcan la elevación. */
+    &:where(.dark, .dark *) {
+        --tw-shadow: 0 0 0 1px rgb(255 255 255 / 0.04), 0 16px 40px -12px rgb(0 0 0 / 0.7);
+    }
+}
+
+/* Barra que recorre el borde de una tabla mientras se filtra o pagina. */
+@keyframes barra-carga {
+    from {
+        transform: translateX(-100%);
+    }
+
+    to {
+        transform: translateX(300%);
+    }
+}
+
+@utility animate-barra-carga {
+    animation: barra-carga 1.1s var(--ease-in-out) infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+        width: 100%;
+        opacity: 0.6;
+    }
+}
+
+/*
+ * Trama de líneas diagonales del panel institucional del ingreso y de la
+ * bienvenida de Inicio.
+ */
+@utility trama-diagonal {
+    background-image: repeating-linear-gradient(135deg, currentColor 0 1px, transparent 1px 11px);
 }
 
 @layer base {
-    *,
-    ::after,
-    ::before,
-    ::backdrop,
-    ::file-selector-button {
-        border-color: var(--color-zinc-200, currentColor);
+    * {
+        @apply border-border outline-ring/50;
     }
 
-    button,
-    [role='button'] {
+    body {
+        @apply bg-background text-foreground;
+    }
+
+    ::selection {
+        background-color: var(--color-pj-100);
+        color: var(--color-pj-950);
+    }
+
+    button:not(:disabled),
+    [role='button']:not(:disabled) {
         cursor: pointer;
     }
 }
 
-[data-flux-field]:not(ui-radio, ui-checkbox) {
-    @apply grid gap-2;
-}
-
-[data-flux-label] {
-    @apply mb-0! leading-tight!;
-}
-
-[x-cloak] {
-    display: none !important;
-}
-
 /*
- * ─── Sistema interno ─────────────────────────────────────────────────────────
- *
- * Todo lo que sigue aplica solo dentro de <body class="sistema">. La pantalla
- * de acceso tiene su propio diseño y no debe cambiar con estos ajustes.
- *
- * Criterio: superficies blancas sobre un fondo gris muy claro, el guinda
- * reservado para la acción principal y la sección activa, y la estructura
- * resuelta con espacio antes que con líneas.
+ * El anillo de foco aparece de golpe, no con un fundido: mientras algo tiene
+ * el foco del teclado sus cambios no se animan.
  */
-.sistema {
-    --sombra-borde:
-        0 0 0 1px oklch(0 0 0 / 0.06), 0 1px 2px -1px oklch(0 0 0 / 0.06), 0 2px 4px 0 oklch(0 0 0 / 0.04);
-    --sombra-borde-hover:
-        0 0 0 1px oklch(0 0 0 / 0.08), 0 1px 2px -1px oklch(0 0 0 / 0.08), 0 2px 4px 0 oklch(0 0 0 / 0.06);
+:focus-visible {
+    transition-duration: 0s;
 }
 
-.dark .sistema {
-    --sombra-borde: 0 0 0 1px oklch(1 0 0 / 0.08);
-    --sombra-borde-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
-}
-
-.sistema ::selection {
-    background-color: var(--color-pj-100);
-    color: var(--color-pj-950);
-}
-
-/*
- * Respuesta táctil al pulsar. La escala es exactamente 0.96: menos se siente
- * exagerado. Solo se anima lo que cambia.
- */
-.sistema [data-flux-button] {
-    transition-property: scale, color, background-color, border-color, box-shadow, opacity;
-    transition-duration: 150ms;
-    transition-timing-function: ease-out;
-}
-
-.sistema [data-flux-button]:active:not(:disabled) {
-    scale: 0.96;
-}
-
-/*
- * Menú lateral: la sección activa lleva el guinda en el texto, un fondo
- * apenas teñido y una barra corta al inicio, como en los sistemas del Estado.
- */
-.sistema [data-flux-sidebar-item] {
-    border-radius: 0.375rem;
-    font-weight: 500;
-}
-
-.sistema [data-flux-sidebar-item][data-current] {
-    border-color: transparent;
-    background-color: var(--color-pj-50);
-    color: var(--color-pj-800);
-    box-shadow: none;
-}
-
-.sistema [data-flux-sidebar-item][data-current]::before {
-    content: '';
-    position: absolute;
-    inset-block: 0.5rem;
-    inset-inline-start: 0;
-    width: 2px;
-    border-radius: 9999px;
-    background-color: var(--color-pj-700);
-}
-
-.sistema [data-flux-sidebar-item][data-current] [data-flux-icon] {
-    color: var(--color-pj-700);
-}
-
-.dark .sistema [data-flux-sidebar-item][data-current] {
-    background-color: oklch(1 0 0 / 0.06);
-    color: var(--color-pj-300);
-}
-
-.dark .sistema [data-flux-sidebar-item][data-current]::before {
-    background-color: var(--color-pj-400);
-}
-
-.dark .sistema [data-flux-sidebar-item][data-current] [data-flux-icon] {
-    color: var(--color-pj-400);
-}
-
-/*
- * Tablas dentro de <x-tabla.marco>: cabecera en versalitas sobre gris, filas
- * compactas y el margen interior que Flux quita en la primera y última celda.
- */
-.sistema .tabla-marco [data-flux-column] {
-    background-color: var(--color-zinc-50);
-    padding-block: 0.625rem;
-    font-size: 0.75rem;
-    line-height: 1rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--color-zinc-500);
-}
-
-.sistema .tabla-marco [data-flux-cell] {
-    padding-block: 0.625rem;
-}
-
-.sistema .tabla-marco [data-flux-column]:first-child,
-.sistema .tabla-marco [data-flux-cell]:first-child {
-    padding-inline-start: 1rem;
-}
-
-.sistema .tabla-marco [data-flux-column]:last-child,
-.sistema .tabla-marco [data-flux-cell]:last-child {
-    padding-inline-end: 1rem;
-}
-
-.sistema .tabla-marco tbody [data-flux-row]:not([data-grupo]):hover > [data-flux-cell] {
-    background-color: oklch(0 0 0 / 0.018);
-}
-
-.dark .sistema .tabla-marco [data-flux-column] {
-    background-color: oklch(1 0 0 / 0.03);
-    color: var(--color-zinc-400);
-}
-
-.dark .sistema .tabla-marco tbody [data-flux-row]:not([data-grupo]):hover > [data-flux-cell] {
-    background-color: oklch(1 0 0 / 0.025);
-}
-
-/*
- * Variante compacta (<x-tabla.marco compacta>): la cabecera baja a 11 px y las
- * filas a 13 px. Sirve igual para tablas de Flux y para las de HTML plano.
- */
-.sistema .tabla-compacta :is([data-flux-column], th) {
-    padding-block: 0.5rem;
-    font-size: 0.6875rem;
-}
-
-.sistema .tabla-compacta :is([data-flux-cell], td) {
-    padding-block: 0.5rem;
-    font-size: 0.8125rem;
-}
-
-.sistema .tabla-marco [data-flux-pagination] {
-    padding: 0.75rem 1rem;
-    border-top: 1px solid var(--color-zinc-200);
-}
-
-.dark .sistema .tabla-marco [data-flux-pagination] {
-    border-top-color: oklch(1 0 0 / 0.08);
+/* Se acortan las animaciones, no se anulan: lo que depende de su fin sigue funcionando. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

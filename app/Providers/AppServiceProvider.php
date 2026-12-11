@@ -10,7 +10,6 @@ use Carbon\Translator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
-use Livewire\Blaze\Blaze;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -24,12 +23,6 @@ class AppServiceProvider extends ServiceProvider
         $this->registrarGates();
         $this->invalidarCacheDeAccesos();
         $this->nombrarLosMesesComoEnElPeru();
-
-        /*
-         * Blaze compila los componentes anonimos (x-panel, x-tabla.*, ...) a
-         * funciones PHP; Flux ya viene optimizado. Acelera las tablas largas.
-         */
-        Blaze::optimize()->in(resource_path('views/components'));
     }
 
     /**
@@ -52,9 +45,10 @@ class AppServiceProvider extends ServiceProvider
     }
 
     /**
-     * Cada caso del enum Permiso se publica como Gate, de modo que en las
-     * vistas baste con `@can('usuarios.crear')`. El super administrador pasa
-     * por AccesoService igual que el resto: ahi se resuelve que lo puede todo.
+     * Cada caso del enum Permiso se publica como Gate, de modo que en rutas,
+     * Form Requests y controladores baste con `can('usuarios.crear')`. El
+     * super administrador pasa por AccesoService igual que el resto: ahi se
+     * resuelve que lo puede todo.
      */
     private function registrarGates(): void
     {

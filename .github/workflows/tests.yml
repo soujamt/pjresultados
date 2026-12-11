@@ -34,5 +34,10 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      - name: Check Frontend
+        run: |
+          npm run types
+          npm run format:check
+
       - name: Run CI Checks
         run: composer ci:check

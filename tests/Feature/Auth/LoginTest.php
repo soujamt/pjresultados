@@ -1,15 +1,15 @@
 <?php
 
 use App\Models\Usuario;
-use Livewire\Livewire;
+use Inertia\Testing\AssertableInertia as Assert;
 
 it('muestra la pantalla de acceso a los visitantes', function () {
     $this->get(route('auth.login'))
         ->assertOk()
-        ->assertSee('Iniciar sesión')
-        ->assertSee('img/pj-logo.png')
-        ->assertSee('img/pj-logo-oscuro.png')
-        ->assertSee('apple-touch-icon.png');
+        ->assertSee('apple-touch-icon.png')
+        ->assertInertia(fn (Assert $pagina) => $pagina
+            ->component('auth/acceder')
+            ->where('anio', now()->year));
 });
 
 it('envia al inicio a quien ya inicio sesion', function () {
@@ -24,11 +24,8 @@ it('inicia sesion con credenciales correctas', function () {
         'clave_usu' => 'clave-correcta',
     ]);
 
-    Livewire::test('pages::auth.login')
-        ->set('form.usuario', 'ADMIN@pj.gob.pe')
-        ->set('form.clave', 'clave-correcta')
-        ->call('autenticar')
-        ->assertHasNoErrors()
+    $this->post(route('auth.acceder'), ['usuario' => 'ADMIN@pj.gob.pe', 'clave' => 'clave-correcta'])
+        ->assertSessionHasNoErrors()
         ->assertRedirect(route('inicio'));
 
     expect(auth()->id())->toBe($usuario->id_usu);
@@ -37,11 +34,8 @@ it('inicia sesion con credenciales correctas', function () {
 it('rechaza una contrasena incorrecta', function () {
     Usuario::factory()->create(['usuario_usu' => 'admin@pj.gob.pe', 'clave_usu' => 'clave-correcta']);
 
-    Livewire::test('pages::auth.login')
-        ->set('form.usuario', 'admin@pj.gob.pe')
-        ->set('form.clave', 'otra-clave')
-        ->call('autenticar')
-        ->assertHasErrors('form.usuario');
+    $this->post(route('auth.acceder'), ['usuario' => 'admin@pj.gob.pe', 'clave' => 'otra-clave'])
+        ->assertSessionHasErrors('usuario');
 
     expect(auth()->check())->toBeFalse();
 });
@@ -49,11 +43,8 @@ it('rechaza una contrasena incorrecta', function () {
 it('no deja entrar a un usuario deshabilitado', function () {
     Usuario::factory()->deshabilitado()->create(['usuario_usu' => 'baja@pj.gob.pe', 'clave_usu' => 'clave-correcta']);
 
-    Livewire::test('pages::auth.login')
-        ->set('form.usuario', 'baja@pj.gob.pe')
-        ->set('form.clave', 'clave-correcta')
-        ->call('autenticar')
-        ->assertHasErrors('form.usuario');
+    $this->post(route('auth.acceder'), ['usuario' => 'baja@pj.gob.pe', 'clave' => 'clave-correcta'])
+        ->assertSessionHasErrors('usuario');
 
     expect(auth()->check())->toBeFalse();
 });
@@ -61,17 +52,12 @@ it('no deja entrar a un usuario deshabilitado', function () {
 it('bloquea tras cinco intentos fallidos', function () {
     Usuario::factory()->create(['usuario_usu' => 'admin@pj.gob.pe', 'clave_usu' => 'clave-correcta']);
 
-    $componente = Livewire::test('pages::auth.login')
-        ->set('form.usuario', 'admin@pj.gob.pe')
-        ->set('form.clave', 'otra-clave');
-
     foreach (range(1, 5) as $intento) {
-        $componente->call('autenticar');
+        $this->post(route('auth.acceder'), ['usuario' => 'admin@pj.gob.pe', 'clave' => 'otra-clave']);
     }
 
-    $componente->set('form.clave', 'clave-correcta')
-        ->call('autenticar')
-        ->assertHasErrors('form.usuario');
+    $this->post(route('auth.acceder'), ['usuario' => 'admin@pj.gob.pe', 'clave' => 'clave-correcta'])
+        ->assertSessionHasErrors('usuario');
 
     expect(auth()->check())->toBeFalse();
 });
@@ -80,6 +66,13 @@ it('cierra la sesion y regresa al acceso', function () {
     $this->actingAs(Usuario::factory()->create())
         ->post(route('auth.salir'))
         ->assertRedirect(route('auth.login'));
+
+    expect(auth()->check())->toBeFalse();
+});
+
+it('valida el correo y la contrasena antes de intentar el acceso', function () {
+    $this->post(route('auth.acceder'), ['usuario' => 'no-es-un-correo', 'clave' => ''])
+        ->assertSessionHasErrors(['usuario', 'clave']);
 
     expect(auth()->check())->toBeFalse();
 });

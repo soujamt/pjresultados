@@ -17,15 +17,4 @@ enum CondicionResultado: string
             self::NoApto => 'NO APTO',
         };
     }
-
-    /**
-     * Color de Flux con el que se pinta el badge de la condicion.
-     */
-    public function color(): string
-    {
-        return match ($this) {
-            self::Apto => 'green',
-            self::NoApto => 'red',
-        };
-    }
 }

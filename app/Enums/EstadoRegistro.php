@@ -20,13 +20,26 @@ enum EstadoRegistro: int
     }
 
     /**
-     * Color de Flux con el que se pinta el badge del estado.
+     * Como viaja a las paginas React: «HABILITADO» o «DESHABILITADO»
+     * (EstadoRegistro en resources/js/types/panel.ts).
      */
-    public function color(): string
+    public function clave(): string
     {
-        return match ($this) {
-            self::Habilitado => 'green',
-            self::Deshabilitado => 'zinc',
-        };
+        return mb_strtoupper($this->name);
+    }
+
+    /**
+     * El estado de una clave de la URL o de un formulario; null si no es una
+     * de las dos (el filtro «todos»).
+     */
+    public static function desdeClave(?string $clave): ?self
+    {
+        foreach (self::cases() as $estado) {
+            if ($estado->clave() === $clave) {
+                return $estado;
+            }
+        }
+
+        return null;
     }
 }
