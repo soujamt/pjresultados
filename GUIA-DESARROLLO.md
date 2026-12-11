@@ -28,7 +28,7 @@ organización y 682 postulantes. **Esos datos no están en el repositorio** (ver
 
 | Capa | Tecnología |
 | --- | --- |
-| Backend | PHP 8.3 · Laravel 13 |
+| Backend | PHP 8.4 · Laravel 13 |
 | Interfaz | Livewire 4 (páginas de varios archivos) · Flux UI 2 (edición gratuita) · Tailwind CSS 4 · Alpine |
 | Excel | `maatwebsite/excel` 4 para exportar · `App\Services\Excel\LectorXlsx` propio para importar |
 | PDF | `barryvdh/laravel-dompdf` 3 (Anexo 07 de resultados, en Arial) |
@@ -43,7 +43,7 @@ organización y 682 postulantes. **Esos datos no están en el repositorio** (ver
 
 ### Requisitos
 
-- **PHP 8.3** con las extensiones `zip`, `gd`, `xml`, `mbstring`, `fileinfo` y `pdo_sqlite`.
+- **PHP 8.4** con las extensiones `zip`, `gd`, `xml`, `mbstring`, `fileinfo` y `pdo_sqlite`.
   En Windows lo más simple es [Laravel Herd](https://herd.laravel.com), que ya las trae.
 - **Composer 2**
 - **Node 22** y **npm**
