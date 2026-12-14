@@ -9,6 +9,8 @@ use Inertia\Testing\AssertableInertia as Assert;
 it('muestra la pagina de error del sistema en una direccion que no existe', function () {
     $this->get('/esta-pagina-no-existe')
         ->assertNotFound()
+        // Con «nosniff», sin el tipo el navegador mostraria el HTML como texto.
+        ->assertHeader('Content-Type', 'text/html; charset=utf-8')
         ->assertInertia(fn (Assert $pagina) => $pagina->component('error')->where('estado', 404));
 });
 
