@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Vite;
 use Tests\TestCase;
 
 /*
@@ -16,7 +17,16 @@ use Tests\TestCase;
 
 pest()->extend(TestCase::class)
     ->use(RefreshDatabase::class)
-    ->in('Feature');
+    ->in('Feature', 'Browser');
+
+/*
+ * Las pruebas de navegador cargan los archivos compilados (npm run build) y
+ * nunca el servidor de Vite, aunque `composer run dev` este corriendo: asi
+ * prueban lo mismo que se publica y dan igual en local que en el CI.
+ */
+pest()->beforeEach(function () {
+    Vite::useHotFile(storage_path('framework/testing/sin-vite-hot'));
+})->in('Browser');
 
 /*
 |--------------------------------------------------------------------------

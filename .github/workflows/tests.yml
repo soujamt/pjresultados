@@ -34,6 +34,10 @@ jobs:
       - name: Setup Application
         run: composer setup
 
+      # Para las pruebas de tests/Browser (pestphp/pest-plugin-browser).
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+
       - name: Check Frontend
         run: |
           npm run types

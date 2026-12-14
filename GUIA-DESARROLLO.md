@@ -65,6 +65,9 @@ php artisan migrate --seed
 
 npm install
 npm run build
+
+# Chromium para las pruebas de navegador (tests/Browser), una sola vez
+npx playwright install chromium
 ```
 
 `migrate --seed` crea el rol **Super Administrador**, la cuenta inicial y el proceso 002-2026-UE-UCAYALI.
@@ -343,6 +346,17 @@ npm run build                       # compila la interfaz
 ```
 
 El CI de GitHub (`.github/workflows/tests.yml`) corre lo mismo en cada push a `main` y en cada pull request.
+
+### Pruebas de navegador
+
+`tests/Browser` abre el sistema en un Chromium real (pestphp/pest-plugin-browser): ingresar, salir, recorrer
+cada pantalla sin errores de JavaScript, buscar, la página de error. Corren junto con las demás en
+`php artisan test`; solas, con `vendor/bin/pest tests/Browser`. Usan siempre lo compilado con
+`npm run build`, no el servidor de Vite. Si una falla, deja una captura en `tests/Browser/Screenshots`.
+
+Playwright está fijado en **1.59.1**, la versión que pide el plugin: desde versiones posteriores (al menos la
+1.66) su servidor se cierra apenas arranca cuando lo lanza PHP, y las pruebas no llegan a abrir el navegador.
+Antes de subirlo, comprobar que `vendor/bin/pest tests/Browser` siga pasando.
 
 ### Commits
 

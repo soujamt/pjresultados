@@ -38,3 +38,6 @@ yarn-error.log
 /skills-lock.json
 /opencode.json
 /opencode.jsonc
+
+# Capturas que deja una prueba de navegador al fallar
+/tests/Browser/Screenshots
