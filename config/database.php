@@ -62,6 +62,15 @@ return [
             'options' => extension_loaded('pdo_mysql') ? array_filter([
                 Mysql::ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
+            /*
+             * Para los respaldos: volcado en una transaccion, sin bloquear las
+             * tablas (InnoDB). DB_DUMP_RUTA es la carpeta de mysqldump si no
+             * esta en el PATH del servidor.
+             */
+            'dump' => array_filter([
+                'useSingleTransaction' => true,
+                'dump_binary_path' => env('DB_DUMP_RUTA'),
+            ]),
         ],
 
         'mariadb' => [

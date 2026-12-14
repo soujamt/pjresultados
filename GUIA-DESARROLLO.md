@@ -18,6 +18,7 @@ proyecto en otra computadora y continuar el desarrollo con las mismas convencion
 | Inscripciones (importación con DNI, filtros, Excel para la lectora óptica) | ✅ Operativo |
 | Exámenes (carga del .txt de la lectora óptica, verificación por DNI, hoja de respuestas) | ✅ Operativo |
 | Resultados (Anexo 07: orden de mérito, aptos, descalificaciones, PDF y Excel) | ✅ Operativo |
+| Respaldo diario de la base, con limpieza y aviso si se atrasa | ✅ Operativo |
 
 Datos cargados en la base de desarrollo original: proceso **002-2026-UE-UCAYALI**, 27 puestos, 18 unidades de
 organización y 682 postulantes. **Esos datos no están en el repositorio** (ver sección 4).
@@ -88,6 +89,44 @@ desde **Seguridad › Usuarios** después de entrar. En producción `ADMIN_CLAVE
 
 > Si detienes `npm run dev` y la página queda en blanco o sin estilos, borra el archivo `public/hot` y ejecuta
 > `npm run build`: ese archivo le dice a Laravel que pida la interfaz al servidor de Vite.
+
+### Respaldos de la base
+
+Cada madrugada el sistema respalda la base de datos en el mismo servidor (spatie/laravel-backup,
+`config/backup.php`). Solo la base: no hay archivos subidos que guardar, y el `.env` queda fuera a propósito
+porque lleva las claves.
+
+| Hora | Tarea | Qué hace |
+| --- | --- | --- |
+| 01:00 | `backup:clean` | Borra los viejos: guarda todos los de 7 días, luego uno por día, semana, mes y año |
+| 01:30 | `backup:run --only-db` | Vuelca la base con `mysqldump`, la comprime y comprueba el zip |
+| 08:00 | `backup:monitor` | Avisa si el último respaldo tiene más de un día o si ocupan más de 5 GB |
+
+Los zip quedan en `storage/app/respaldos/pjresultados`, fuera de la carpeta pública. Para que corran, el
+servidor debe ejecutar el programador de Laravel cada minuto:
+
+- **Linux (cron):** `* * * * * cd /ruta/del/sistema && php artisan schedule:run >> /dev/null 2>&1`
+- **Windows:** una tarea del Programador de tareas que corra `php artisan schedule:run` en la carpeta del
+  sistema cada minuto.
+
+En el `.env` del servidor (todas opcionales):
+
+| Variable | Para qué |
+| --- | --- |
+| `RESPALDOS_CORREO` | Correos que reciben el aviso de un respaldo fallido o atrasado, separados por comas. Requiere el correo configurado (`MAIL_*`) |
+| `RESPALDOS_CLAVE` | Cifra los zip con AES-256. Guardarla aparte: sin ella no se pueden abrir |
+| `RESPALDOS_RUTA` | Otra carpeta o partición para los respaldos |
+| `DB_DUMP_RUTA` | Carpeta de `mysqldump` si no está en el PATH del servidor |
+
+Haya correo o no, un respaldo fallido o atrasado queda como `ERROR` en `storage/logs/laravel.log`.
+
+- **Ver los respaldos:** `php artisan backup:list`.
+- **Respaldar ahora**, por ejemplo antes de una importación grande: `php artisan backup:run --only-db`.
+- **Restaurar:** descomprimir el zip (con `RESPALDOS_CLAVE` si está cifrado). Dentro, en `db-dumps`, está el
+  `.sql.gz`, que se carga con `gunzip -c archivo.sql.gz | mysql -u usuario -p base`.
+
+> Al estar en el mismo servidor, protegen de un error o un borrado en la base, no de perder el servidor o su
+> disco. Conviene copiar de vez en cuando la carpeta de respaldos a otro equipo.
 
 ---
 

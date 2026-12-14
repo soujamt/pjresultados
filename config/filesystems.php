@@ -38,6 +38,18 @@ return [
             'report' => false,
         ],
 
+        /*
+         * Respaldos de la base (config/backup.php). Privado: no se sirve por la
+         * web. RESPALDOS_RUTA permite llevarlo a otra particion del servidor.
+         */
+        'respaldos' => [
+            'driver' => 'local',
+            'root' => env('RESPALDOS_RUTA', storage_path('app/respaldos')),
+            'serve' => false,
+            'throw' => false,
+            'report' => false,
+        ],
+
         'public' => [
             'driver' => 'local',
             'root' => storage_path('app/public'),
