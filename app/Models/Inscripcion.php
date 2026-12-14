@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Database\Factories\InscripcionFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,7 +29,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 class Inscripcion extends Model
 {
     /** @use HasFactory<InscripcionFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     protected $table = 'tbl_inscripcion';
 
@@ -90,5 +91,10 @@ class Inscripcion extends Model
     public function scopeDelProceso(Builder $consulta, int $idProceso): void
     {
         $consulta->where('id_pro', $idProceso);
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->apellidos_nombres_ins;
     }
 }

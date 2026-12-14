@@ -55,6 +55,8 @@ enum Permiso: string
     case ResultadosGenerar = 'resultados.generar';
     case ResultadosExportar = 'resultados.exportar';
 
+    case AuditoriaVer = 'auditoria.ver';
+
     public function etiqueta(): string
     {
         return match ($this) {
@@ -89,6 +91,7 @@ enum Permiso: string
             self::ResultadosVer => 'Ver resultados',
             self::ResultadosGenerar => 'Descalificar postulantes y editar los datos de la publicación',
             self::ResultadosExportar => 'Descargar los resultados en PDF y Excel',
+            self::AuditoriaVer => 'Ver la bitácora de auditoría',
         };
     }
 
@@ -115,6 +118,7 @@ enum Permiso: string
             'inscripciones' => 'Inscripciones',
             'examenes' => 'Exámenes',
             'resultados' => 'Resultados',
+            'auditoria' => 'Auditoría',
             default => ucfirst($recurso),
         };
     }

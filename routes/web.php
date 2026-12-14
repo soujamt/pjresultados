@@ -6,6 +6,7 @@ use App\Http\Controllers\Evaluacion\DescargarResultadosController;
 use App\Http\Controllers\Evaluacion\ExamenController;
 use App\Http\Controllers\Evaluacion\ResultadoController;
 use App\Http\Controllers\InicioController;
+use App\Http\Controllers\Seguridad\AuditoriaController;
 use App\Http\Controllers\Seguridad\RolController;
 use App\Http\Controllers\Seguridad\UsuarioController;
 use App\Http\Controllers\Seleccion\ExportarInscripcionesController;
@@ -78,6 +79,7 @@ Route::middleware('auth')->group(function () {
         Route::put('/roles/{rol}', [RolController::class, 'update'])->name('roles.update');
         Route::patch('/roles/{rol}/estado', [RolController::class, 'estado'])->name('roles.estado');
         Route::delete('/roles/{rol}', [RolController::class, 'destroy'])->name('roles.destroy');
+        Route::get('/auditoria', AuditoriaController::class)->name('auditoria');
     });
 
     Route::post('/salir', SalirController::class)->name('auth.salir');

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Database\Factories\DescalificacionFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -25,7 +26,7 @@ use Illuminate\Support\Carbon;
 class Descalificacion extends Model
 {
     /** @use HasFactory<DescalificacionFactory> */
-    use HasFactory;
+    use Auditable, HasFactory;
 
     /**
      * Motivos del formato del Anexo 07 y de publicaciones anteriores. El
@@ -63,5 +64,10 @@ class Descalificacion extends Model
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(Usuario::class, 'id_usu', 'id_usu')->withTrashed();
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->inscripcion->apellidos_nombres_ins;
     }
 }

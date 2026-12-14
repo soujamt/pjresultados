@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoRegistro;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneEstado;
 use Database\Factories\PuestoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -30,7 +31,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Puesto extends Model
 {
     /** @use HasFactory<PuestoFactory> */
-    use HasFactory, SoftDeletes, TieneEstado;
+    use Auditable, HasFactory, SoftDeletes, TieneEstado;
 
     protected $table = 'tbl_puesto';
 
@@ -100,5 +101,10 @@ class Puesto extends Model
     public function denominacion(): string
     {
         return "{$this->nombre_pue} ({$this->codigo_pue})";
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->denominacion();
     }
 }

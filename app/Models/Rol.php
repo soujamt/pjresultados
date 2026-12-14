@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\EstadoRegistro;
 use App\Enums\Permiso;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneEstado;
 use Database\Factories\RolFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -29,7 +30,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class Rol extends Model
 {
     /** @use HasFactory<RolFactory> */
-    use HasFactory, SoftDeletes, TieneEstado;
+    use Auditable, HasFactory, SoftDeletes, TieneEstado;
 
     protected $table = 'tbl_rol';
 
@@ -88,5 +89,10 @@ class Rol extends Model
         return array_values(array_filter(
             array_map(fn (string $valor) => Permiso::tryFrom($valor), $this->permisos_rol ?? [])
         ));
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->nombre_rol;
     }
 }

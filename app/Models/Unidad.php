@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoRegistro;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneEstado;
 use Database\Factories\UnidadFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -24,7 +25,7 @@ use Illuminate\Support\Str;
 class Unidad extends Model
 {
     /** @use HasFactory<UnidadFactory> */
-    use HasFactory, SoftDeletes, TieneEstado;
+    use Auditable, HasFactory, SoftDeletes, TieneEstado;
 
     protected $table = 'tbl_unidad';
 
@@ -76,5 +77,10 @@ class Unidad extends Model
     public static function claveDeNombre(string $nombre): string
     {
         return Str::upper(Str::ascii(self::normalizarNombre($nombre)));
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->nombre_uni;
     }
 }

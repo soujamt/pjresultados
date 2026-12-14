@@ -243,6 +243,12 @@ tests/Feature/            Pruebas por módulo; tests/Support arma Excel de prueb
   `$this->avisar($error->getMessage(), 'error')`. El detalle técnico va a `report()`.
 - Los importadores validan todo antes de escribir y guardan en `DB::transaction(..., 3)`, por lotes de 500.
   Cada archivo cargado queda registrado en `tbl_importacion` (usuario, sha256, filas, errores).
+- Todo modelo que el usuario crea, modifica o elimina lleva el trait `Auditable` y su
+  `etiquetaDeAuditoria()`: cada cambio queda en `tbl_auditoria` (Seguridad › Auditoría) con quién, cuándo,
+  desde qué IP y los valores de antes y después, sin los atributos ocultos. Solo ve lo que pasa por Eloquent:
+  un `delete()` o `update()` sobre la consulta no deja rastro, así que se borra registro por registro o, si es
+  masivo, se anota a mano con `Auditoria::registrar()` (como el vaciado de exámenes). Los ingresos, salidas e
+  intentos fallidos los registra `App\Listeners\AuditarAccesos`.
 
 **Permisos**
 - Cada acción es un caso de `App\Enums\Permiso` con valor `recurso.accion`; se publica como Gate.

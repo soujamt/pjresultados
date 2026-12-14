@@ -170,7 +170,7 @@ class NavegacionService
             [
                 'id' => 'seguridad',
                 'nombre' => 'Seguridad',
-                'descripcion' => 'Cuentas de acceso y permisos.',
+                'descripcion' => 'Cuentas de acceso, permisos y auditoría.',
                 'icono' => 'seguridad',
                 'paginas' => [
                     [
@@ -186,6 +186,13 @@ class NavegacionService
                         'descripcion' => 'Lo que puede hacer cada rol.',
                         'icono' => 'roles',
                         'permiso' => Permiso::RolesVer,
+                    ],
+                    [
+                        'ruta' => 'seguridad.auditoria',
+                        'nombre' => 'Auditoría',
+                        'descripcion' => 'Quién cambió qué, y quién ingresó.',
+                        'icono' => 'auditoria',
+                        'permiso' => Permiso::AuditoriaVer,
                     ],
                 ],
             ],

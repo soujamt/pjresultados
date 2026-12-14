@@ -97,7 +97,8 @@ class ResultadoService
 
     public function quitarDescalificacion(Inscripcion $inscripcion): void
     {
-        $inscripcion->descalificacion()->delete();
+        // Por el modelo y no por la consulta, para que quede en la bitacora.
+        $inscripcion->descalificacion?->delete();
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Enums\ComiteSeleccion;
 use App\Enums\EstadoRegistro;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneEstado;
 use Database\Factories\ProcesoFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -37,7 +38,7 @@ use Illuminate\Support\Carbon;
 class Proceso extends Model
 {
     /** @use HasFactory<ProcesoFactory> */
-    use HasFactory, SoftDeletes, TieneEstado;
+    use Auditable, HasFactory, SoftDeletes, TieneEstado;
 
     protected $table = 'tbl_proceso';
 
@@ -140,5 +141,10 @@ class Proceso extends Model
     public function puntajeMinimoTexto(): string
     {
         return rtrim(rtrim(number_format((float) $this->puntaje_minimo_pro, 2, ',', ''), '0'), ',');
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->codigo_pro;
     }
 }

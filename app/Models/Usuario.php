@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\EstadoRegistro;
+use App\Models\Concerns\Auditable;
 use App\Models\Concerns\TieneEstado;
 use Database\Factories\UsuarioFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -26,7 +27,7 @@ use Illuminate\Notifications\Notifiable;
 class Usuario extends Authenticatable
 {
     /** @use HasFactory<UsuarioFactory> */
-    use HasFactory, Notifiable, SoftDeletes, TieneEstado;
+    use Auditable, HasFactory, Notifiable, SoftDeletes, TieneEstado;
 
     protected $table = 'tbl_usuario';
 
@@ -86,5 +87,10 @@ class Usuario extends Authenticatable
         $palabras = preg_split('/\s+/', trim($this->nombre_usu)) ?: [];
 
         return mb_strtoupper(mb_substr($palabras[0] ?? '', 0, 1).mb_substr($palabras[1] ?? '', 0, 1));
+    }
+
+    public function etiquetaDeAuditoria(): string
+    {
+        return $this->nombre_usu;
     }
 }

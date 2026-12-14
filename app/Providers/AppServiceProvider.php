@@ -3,11 +3,13 @@
 namespace App\Providers;
 
 use App\Enums\Permiso;
+use App\Listeners\AuditarAccesos;
 use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\Auth\AccesoService;
 use Carbon\Translator;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -25,6 +27,9 @@ class AppServiceProvider extends ServiceProvider
         $this->invalidarCacheDeAccesos();
         $this->nombrarLosMesesComoEnElPeru();
         $this->exigirClavesSeguras();
+
+        // Ingresos, salidas e intentos fallidos a la bitacora de auditoria.
+        Event::subscribe(AuditarAccesos::class);
     }
 
     /**

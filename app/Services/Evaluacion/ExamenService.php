@@ -2,7 +2,9 @@
 
 namespace App\Services\Evaluacion;
 
+use App\Enums\EventoAuditoria;
 use App\Enums\TipoImportacion;
+use App\Models\Auditoria;
 use App\Models\Examen;
 use App\Models\Importacion;
 use App\Models\Inscripcion;
@@ -115,9 +117,21 @@ class ExamenService
     /**
      * Borra todas las hojas del proceso, por ejemplo las de una prueba de la
      * lectora antes del examen real. Devuelve cuantas se borraron.
+     *
+     * Es un borrado masivo, que no pasa por los eventos del modelo: se deja
+     * una sola fila en la bitacora con el proceso y cuantas hojas eran.
      */
     public function vaciar(Proceso $proceso): int
     {
-        return Examen::query()->delProceso($proceso->id_pro)->delete();
+        $borrados = Examen::query()->delProceso($proceso->id_pro)->delete();
+
+        Auditoria::registrar(
+            evento: EventoAuditoria::Vaciar,
+            tabla: (new Examen)->getTable(),
+            descripcion: "{$proceso->codigo_pro}: {$borrados} hojas",
+            anteriores: ['proceso' => $proceso->codigo_pro, 'hojas' => $borrados],
+        );
+
+        return $borrados;
     }
 }

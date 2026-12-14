@@ -299,6 +299,7 @@ const iconosDelMenu: Record<string, Icono> = {
     seguridad: IconoSeguridad,
     usuarios: IconoUsuarios,
     roles: IconoRoles,
+    auditoria: IconoHistorial,
 };
 
 export function iconoDelMenu(nombre: string | null | undefined): Icono {
