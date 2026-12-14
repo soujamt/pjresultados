@@ -356,7 +356,8 @@ cada pantalla sin errores de JavaScript, buscar, la página de error. Corren jun
 
 Playwright está fijado en **1.59.1**, la versión que pide el plugin: desde versiones posteriores (al menos la
 1.66) su servidor se cierra apenas arranca cuando lo lanza PHP, y las pruebas no llegan a abrir el navegador.
-Antes de subirlo, comprobar que `vendor/bin/pest tests/Browser` siga pasando.
+Por lo mismo el CI corre en `ubuntu-24.04`: la 1.59.1 no tiene Chromium para Ubuntu 26.04. Antes de subir
+Playwright, comprobar que `vendor/bin/pest tests/Browser` siga pasando.
 
 ### Commits
 
