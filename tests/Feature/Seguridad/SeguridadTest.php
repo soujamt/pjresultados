@@ -44,6 +44,24 @@ it('pide la contrasena confirmada al crear un usuario', function () {
     expect(Usuario::where('usuario_usu', 'lperez@pj.gob.pe')->exists())->toBeFalse();
 });
 
+it('exige diez caracteres con letras y numeros en la contrasena', function (string $clave, string $error) {
+    $this->actingAs(Usuario::factory()->superAdministrador()->create())
+        ->post(route('seguridad.usuarios.store'), [
+            'nombre' => 'Luis Pérez',
+            'correo' => 'lperez@pj.gob.pe',
+            'rol' => Rol::factory()->create()->id_rol,
+            'clave' => $clave,
+            'clave_confirmation' => $clave,
+        ])
+        ->assertSessionHasErrors(['clave' => $error]);
+
+    expect(Usuario::where('usuario_usu', 'lperez@pj.gob.pe')->exists())->toBeFalse();
+})->with([
+    'corta' => ['clave1234', 'El campo contraseña debe contener al menos 10 caracteres.'],
+    'sin numeros' => ['solamenteletras', 'La contraseña debe contener al menos un número.'],
+    'sin letras' => ['1234567890', 'La contraseña debe contener al menos una letra.'],
+]);
+
 it('conserva la contrasena si se edita sin escribir una nueva', function () {
     $admin = Usuario::factory()->superAdministrador()->create();
     $usuario = Usuario::factory()->create(['clave_usu' => 'original123']);

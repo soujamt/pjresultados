@@ -34,7 +34,7 @@ class UsuarioRequest extends FormRequest
                 Rule::unique('tbl_usuario', 'usuario_usu')->ignore($this->usuario()?->id_usu, 'id_usu'),
             ],
             'rol' => ['required', 'integer', Rule::exists('tbl_rol', 'id_rol')->whereNull('deleted_at')],
-            'clave' => [$this->usuario() === null ? 'required' : 'nullable', 'string', Password::min(8), 'confirmed'],
+            'clave' => [$this->usuario() === null ? 'required' : 'nullable', 'string', Password::defaults(), 'confirmed'],
         ];
     }
 

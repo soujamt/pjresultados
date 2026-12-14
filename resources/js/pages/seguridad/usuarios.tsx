@@ -273,7 +273,7 @@ function FormularioUsuario({ abierto, onCambiar, registro: usuario, roles, urlGu
                     <p className="-mt-1 text-xs text-pretty text-muted-foreground">
                         {usuario
                             ? 'Déjala en blanco para mantener la actual.'
-                            : 'Al menos 8 caracteres. Compártela con la persona por un medio seguro.'}
+                            : 'Al menos 10 caracteres, con letras y números. Compártela con la persona por un medio seguro.'}
                     </p>
                     <InputFlotante
                         id="clave"

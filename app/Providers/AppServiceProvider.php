@@ -10,6 +10,7 @@ use Carbon\Translator;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,23 @@ class AppServiceProvider extends ServiceProvider
         $this->registrarGates();
         $this->invalidarCacheDeAccesos();
         $this->nombrarLosMesesComoEnElPeru();
+        $this->exigirClavesSeguras();
+    }
+
+    /**
+     * La misma regla que oti-app, para las claves que se fijan en Seguridad ›
+     * Usuarios: diez caracteres con letras y numeros. En produccion, ademas,
+     * se rechazan las que aparecen en filtraciones conocidas: uncompromised()
+     * consulta HaveIBeenPwned con k-anonimato (nunca envia la clave), y si el
+     * servidor no tiene salida a internet la regla se da por cumplida.
+     */
+    private function exigirClavesSeguras(): void
+    {
+        Password::defaults(function (): Password {
+            $regla = Password::min(10)->letters()->numbers();
+
+            return $this->app->isProduction() ? $regla->uncompromised() : $regla;
+        });
     }
 
     /**
