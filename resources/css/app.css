@@ -22,9 +22,9 @@
 
 @theme {
     /*
-     * Public Sans la sirve el propio servidor (vite.config.js, @fonts en la
-     * vista raíz). Es neutra, sobria y con cifras tabulares, que es lo que
-     * alinea los DNI, los puntajes y los totales en las tablas.
+     * IBM Plex Sans la sirve el propio servidor (vite.config.js, @fonts en la
+     * vista raíz). Es sobria, institucional y con cifras tabulares, que es lo
+     * que alinea los DNI, los puntajes y los totales en las tablas.
      */
     --font-sans:
         var(--fuente-institucional, ui-sans-serif), system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',

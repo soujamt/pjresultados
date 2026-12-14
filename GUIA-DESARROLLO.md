@@ -34,7 +34,7 @@ organización y 682 postulantes. **Esos datos no están en el repositorio** (ver
 | Excel | `maatwebsite/excel` 4 para exportar · `App\Services\Excel\LectorXlsx` propio para importar |
 | PDF | `barryvdh/laravel-dompdf` 3 (Anexo 07 de resultados, en Arial) |
 | Íconos | Keyline Icons (MIT), estilos *fill* y *duotone* |
-| Tipografía | Public Sans, servida por el propio servidor |
+| Tipografía | IBM Plex Sans (paquete `@fontsource/ibm-plex-sans`), servida por el propio servidor |
 | Pruebas y calidad | Pest 4 · PHPStan (Larastan) · Pint · TypeScript · Prettier |
 | Base de datos | SQLite en desarrollo (compatible con MySQL/MariaDB) |
 

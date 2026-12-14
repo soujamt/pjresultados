@@ -2,7 +2,7 @@ import inertia from '@inertiajs/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import laravel from 'laravel-vite-plugin';
-import { bunny } from 'laravel-vite-plugin/fonts';
+import { fontsource } from 'laravel-vite-plugin/fonts';
 import { fileURLToPath, URL } from 'node:url';
 import { defineConfig, lazyPlugins } from 'vite-plus';
 
@@ -17,12 +17,13 @@ export default defineConfig({
             input: ['resources/css/app.css', 'resources/js/app.tsx'],
             refresh: true,
             /*
-             * Fuentes descargadas al compilar y servidas desde el propio
-             * servidor: no dependen de un CDN externo, que en la red de la
+             * IBM Plex Sans, tomada del paquete @fontsource/ibm-plex-sans y
+             * servida desde el propio servidor: ni el build la descarga de
+             * internet ni el navegador la pide a un CDN, que en la red de la
              * Corte puede estar bloqueado.
              */
             fonts: [
-                bunny('Public Sans', {
+                fontsource('IBM Plex Sans', {
                     alias: 'institucional',
                     variable: '--fuente-institucional',
                     weights: [400, 500, 600, 700],
