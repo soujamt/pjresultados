@@ -9,6 +9,8 @@ use App\Models\Unidad;
 use App\Models\Usuario;
 use App\Services\Excel\LectorXlsx;
 use Illuminate\Testing\TestResponse;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 /**
  * Filas del Excel descargado, indexadas por el titulo de su columna.
@@ -65,6 +67,19 @@ it('guarda todos los DNI como texto, empiecen o no en cero', function () {
     expect($celdasDni[0])->toHaveCount(3)
         ->each->toContain('t="s"')
         ->and($hoja)->not->toContain('<v>71234567</v>');
+});
+
+it('escribe como texto un nombre que empieza con igual, sin volverlo formula', function () {
+    $puesto = Puesto::factory()->create(['id_pro' => $this->proceso->id_pro]);
+    Inscripcion::factory()->create(['id_pue' => $puesto->id_pue, 'apellidos_nombres_ins' => '=HYPERLINK("https://malo.example","VER")']);
+
+    $respuesta = $this->actingAs($this->admin)
+        ->get(route('seleccion.inscripciones.excel', ['proceso' => '002-2026-UE-UCAYALI']));
+
+    $celda = IOFactory::load($respuesta->baseResponse->getFile()->getPathname())->getActiveSheet()->getCell('B2');
+
+    expect($celda->getDataType())->toBe(DataType::TYPE_STRING)
+        ->and($celda->getValue())->toBe('=HYPERLINK("https://malo.example","VER")');
 });
 
 it('exporta solo la unidad de organizacion filtrada', function () {

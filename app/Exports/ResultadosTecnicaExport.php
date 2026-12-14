@@ -5,6 +5,7 @@ namespace App\Exports;
 use App\Models\Proceso;
 use App\Services\Evaluacion\ResultadoDePuesto;
 use Maatwebsite\Excel\Concerns\Export;
+use Maatwebsite\Excel\Concerns\WithCustomValueBinder;
 use Maatwebsite\Excel\Concerns\WithDrawings;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithTitle;
@@ -30,7 +31,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * y $hojaDelPuesto, la hoja lleva el codigo del puesto por nombre y la fila de
  * titulos de su tabla se repite al imprimir cada pagina.
  */
-class ResultadosTecnicaExport implements Export, WithDrawings, WithEvents, WithTitle
+class ResultadosTecnicaExport extends ValoresSinFormulas implements Export, WithCustomValueBinder, WithDrawings, WithEvents, WithTitle
 {
     private const FUENTE = 'Arial';
 

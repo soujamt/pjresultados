@@ -15,6 +15,7 @@ use App\Services\Evaluacion\ResultadoService;
 use App\Services\Reportes\FuenteArial;
 use App\Services\Reportes\PdfDeResultados;
 use Barryvdh\DomPDF\Facade\Pdf;
+use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\IOFactory;
 use PhpOffice\PhpSpreadsheet\RichText\RichText;
 
@@ -153,6 +154,19 @@ it('descarga el Excel con una hoja por puesto, cada una con su cabecera y su cie
         ->and($texto('00421', 'B18'))->toStartWith('Los postulantes con puntaje de evaluación técnica')
         ->and($libro->getSheetByName('00421')->getPageSetup()->getRowsToRepeatAtTop())->toBe([15, 15]);
 });
+
+it('escribe como texto un nombre que empieza con igual, sin volverlo formula', function (array $filtros, ?string $hoja) {
+    Inscripcion::where('apellidos_nombres_ins', 'GALVEZ DORADO LUCIA')->update(['apellidos_nombres_ins' => '=HYPERLINK("https://malo.example","VER")']);
+
+    $libro = IOFactory::load(descargarResultados('excel', $filtros)->getFile()->getPathname());
+    $celda = ($hoja === null ? $libro->getActiveSheet() : $libro->getSheetByName($hoja))->getCell('C16');
+
+    expect($celda->getDataType())->toBe(DataType::TYPE_STRING)
+        ->and($celda->getValue())->toBe('=HYPERLINK("https://malo.example","VER")');
+})->with([
+    'en una sola hoja' => [[], null],
+    'con una hoja por puesto' => [['hoja_por_puesto' => 1], '00309'],
+]);
 
 it('no descarga sin los datos de la publicacion', function () {
     $this->proceso->update(['correo_documentos_pro' => null]);

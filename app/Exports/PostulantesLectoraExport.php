@@ -18,7 +18,6 @@ use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Maatwebsite\Excel\Concerns\WithStyles;
 use Maatwebsite\Excel\Concerns\WithTitle;
-use Maatwebsite\Excel\DefaultValueBinder;
 use Maatwebsite\Excel\Events\AfterSheet;
 use PhpOffice\PhpSpreadsheet\Cell\Cell;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
@@ -37,7 +36,7 @@ use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
  * @implements FromCollection<int, Inscripcion>
  * @implements WithMapping<Inscripcion>
  */
-class PostulantesLectoraExport extends DefaultValueBinder implements FromCollection, WithColumnFormatting, WithColumnWidths, WithCustomValueBinder, WithEvents, WithHeadings, WithMapping, WithStyles, WithTitle
+class PostulantesLectoraExport extends ValoresSinFormulas implements FromCollection, WithColumnFormatting, WithColumnWidths, WithCustomValueBinder, WithEvents, WithHeadings, WithMapping, WithStyles, WithTitle
 {
     /** Columna del DNI, la que cruza la lectora. */
     private const COLUMNA_DOCUMENTO = 'A';
