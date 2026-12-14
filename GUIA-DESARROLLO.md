@@ -73,7 +73,8 @@ npm run build
 - Contraseña: `admin1234`
 
 Para no dejar esa contraseña, define antes de sembrar `ADMIN_USUARIO` y `ADMIN_CLAVE` en el `.env`, o cámbiala
-desde **Seguridad › Usuarios** después de entrar.
+desde **Seguridad › Usuarios** después de entrar. En producción `ADMIN_CLAVE` es obligatoria: sin ella, o con
+`admin1234`, el seeder se detiene sin crear la cuenta.
 
 ### Levantar el proyecto
 

@@ -33,14 +33,15 @@ return [
     | Cuenta inicial del super administrador
     |--------------------------------------------------------------------------
     |
-    | La crea UsuarioSeeder solo si no existe. En produccion conviene fijar
-    | una contrasena propia con ADMIN_CLAVE antes de sembrar la base.
+    | La crea UsuarioSeeder solo si no existe. Sin ADMIN_CLAVE usa la clave
+    | de ejemplo (admin1234), salvo en produccion: alli el seeder se niega a
+    | sembrar una clave que todos conocen.
     |
     */
 
     'administrador' => [
         'usuario' => env('ADMIN_USUARIO', 'admin@pj.gob.pe'),
-        'clave' => env('ADMIN_CLAVE', 'admin1234'),
+        'clave' => env('ADMIN_CLAVE'),
     ],
 
     /*
