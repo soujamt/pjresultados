@@ -6,6 +6,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Inertia\ExceptionResponse;
+use Inertia\Inertia;
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(
@@ -28,4 +30,20 @@ return Application::configure(basePath: dirname(__DIR__))
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );
+
+        // Los errores que ve el usuario salen con la pagina «error» del sistema y
+        // no con la generica de Laravel. El 500 solo fuera de depuracion: en
+        // local hace falta la pantalla con la traza. Lo que pide JSON sigue en JSON.
+        Inertia::handleExceptionsUsing(function (ExceptionResponse $respuesta): ?ExceptionResponse {
+            $estado = $respuesta->statusCode();
+            $conPagina = in_array($estado, [403, 404, 419, 429, 503], true)
+                || ($estado === 500 && ! config('app.debug'));
+
+            if (! $conPagina || $respuesta->request->expectsJson()) {
+                return null;
+            }
+
+            return $respuesta->usingMiddleware(HandleInertiaRequests::class)
+                ->render('error', ['estado' => $estado]);
+        });
     })->create();
