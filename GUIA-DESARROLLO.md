@@ -243,6 +243,10 @@ tests/Feature/            Pruebas por módulo; tests/Support arma Excel de prueb
   `$this->avisar($error->getMessage(), 'error')`. El detalle técnico va a `report()`.
 - Los importadores validan todo antes de escribir y guardan en `DB::transaction(..., 3)`, por lotes de 500.
   Cada archivo cargado queda registrado en `tbl_importacion` (usuario, sha256, filas, errores).
+- Las relaciones que se usan en una lista se piden de antemano con `with()` o `load()`. En desarrollo y en
+  los tests una carga perezosa lanza `LazyLoadingViolationException`; en producción la pantalla sigue y
+  queda un aviso en el log (`AvisoDeCargaPerezosa`). Laravel solo la detecta cuando la consulta trajo más
+  de un registro: un test con una sola fila no la ve.
 - Todo modelo que el usuario crea, modifica o elimina lleva el trait `Auditable` y su
   `etiquetaDeAuditoria()`: cada cambio queda en `tbl_auditoria` (Seguridad › Auditoría) con quién, cuándo,
   desde qué IP y los valores de antes y después, sin los atributos ocultos. Solo ve lo que pasa por Eloquent:

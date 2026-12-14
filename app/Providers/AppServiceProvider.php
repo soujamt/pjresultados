@@ -7,7 +7,9 @@ use App\Listeners\AuditarAccesos;
 use App\Models\Rol;
 use App\Models\Usuario;
 use App\Services\Auth\AccesoService;
+use App\Support\AvisoDeCargaPerezosa;
 use Carbon\Translator;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
@@ -27,6 +29,7 @@ class AppServiceProvider extends ServiceProvider
         $this->invalidarCacheDeAccesos();
         $this->nombrarLosMesesComoEnElPeru();
         $this->exigirClavesSeguras();
+        $this->detectarConsultasNMasUno();
 
         // Ingresos, salidas e intentos fallidos a la bitacora de auditoria.
         Event::subscribe(AuditarAccesos::class);
@@ -39,6 +42,25 @@ class AppServiceProvider extends ServiceProvider
      * consulta HaveIBeenPwned con k-anonimato (nunca envia la clave), y si el
      * servidor no tiene salida a internet la regla se da por cumplida.
      */
+    /**
+     * Una relacion que se carga dentro de un bucle (`$puesto->unidad` fila por
+     * fila) hace una consulta por registro: con cientos de postulantes, cientos
+     * de consultas. Se piden de antemano con with() o load().
+     *
+     * En desarrollo y en los tests una carga perezosa lanza una excepcion, para
+     * corregirla antes de subirla. En produccion no se corta la pantalla: la
+     * relacion se carga igual y queda un aviso en el log, una vez por relacion
+     * en cada peticion.
+     */
+    private function detectarConsultasNMasUno(): void
+    {
+        Model::preventLazyLoading();
+
+        if ($this->app->isProduction()) {
+            Model::handleLazyLoadingViolationUsing(new AvisoDeCargaPerezosa);
+        }
+    }
+
     private function exigirClavesSeguras(): void
     {
         Password::defaults(function (): Password {
